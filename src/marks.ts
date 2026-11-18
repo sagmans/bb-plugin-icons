@@ -14,9 +14,8 @@ export type { MarkPath, ProviderMark } from "./types.ts";
 
 /**
  * Official marks for every harness bb should draw in brand colors. One table
- * keeps the session list and the composer model picker identical. Adding a
- * harness takes one artwork file, one entry here, and one id in the smoke
- * roster (scripts/smoke.ts).
+ * keeps the session list and the composer model picker identical. The README
+ * section "Adding a harness" lists every file a new entry touches.
  */
 export const PROVIDER_MARKS: readonly ProviderMark[] = [
   {

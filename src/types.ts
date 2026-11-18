@@ -13,7 +13,7 @@ export interface MarkPath {
 export interface ProviderMark {
   /** bb provider id the mark replaces; must match bb's registry exactly. */
   readonly providerId: string;
-  /** Human-readable provider name, for accessible labels. */
+  /** Provider name for people reading the table; bb renders its own visible label. */
   readonly label: string;
   readonly viewBox: string;
   readonly paths: readonly MarkPath[];

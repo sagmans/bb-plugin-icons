@@ -3,13 +3,13 @@
 The marks in `src/artwork/` identify agent harnesses inside bb. Each mark is a
 trademark of its owner and is used only to identify the provider.
 
-| Mark | Source | Owner |
-| --- | --- | --- |
-| Claude Code | bb built-in `provider-claude-code/icons/claude-code.svg` | Anthropic |
-| Codex | bb built-in `provider-codex/icons/codex.svg` | OpenAI |
-| opencode | bb built-in `provider-acp/icons/opencode.svg` | opencode project (opencode.ai) |
-| Pi | `https://pi.dev/logo.svg` | Pi project (pi.dev); the site states no license for the logo |
-| DeepSeek whale | `FISH_LOGO_PATH` in `@deepseek-ai/dsh-client-ui-primitives` | DeepSeek, MIT license (below) |
+| Mark | Source | Owner | License |
+| --- | --- | --- | --- |
+| Claude Code | bb built-in `provider-claude-code/icons/claude-code.svg` | Anthropic | None stated; bundled with bb |
+| Codex | bb built-in `provider-codex/icons/codex.svg` | OpenAI | None stated; bundled with bb |
+| opencode | bb built-in `provider-acp/icons/opencode.svg` | opencode project (opencode.ai) | None stated; bundled with bb |
+| Pi | `https://pi.dev/logo.svg` | Pi project (pi.dev) | None stated on the site |
+| DeepSeek whale | `FISH_LOGO_PATH` in `@deepseek-ai/dsh-client-ui-primitives` | DeepSeek | MIT (below) |
 
 ## DeepSeek whale mark (MIT)
 

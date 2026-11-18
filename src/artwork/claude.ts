@@ -1,5 +1,6 @@
 // Claude mark, Anthropic, as shipped inside bb.
 // Source: bb built-in provider-claude-code/icons/claude-code.svg
+// License: none stated; bb bundles this file.
 // Trademark of its owner; used only to identify the provider in bb.
 // Copied: 2026-11-18.
 // Path data and brand fills live together so a mark is one reviewable unit.
