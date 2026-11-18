@@ -24,3 +24,63 @@ Harnesses covered:
 - `npm run smoke` runs the smoke script.
 - `scripts/setup-hooks` enables the repository git hooks. It sets the local
   `core.hooksPath`, so run it once per clone.
+
+## How it works
+
+bb's composer picker does not apply the `iconTint` that the session list
+uses. Masked logos render gray there. The plugin registers an inline SVG with
+fixed fills through `experimental_providerIcon`. Both surfaces draw the same
+mark.
+
+| Provider id | Mark | Colors |
+| --- | --- | --- |
+| `claude-code` | Claude Code | `#D97757` |
+| `codex` | Codex | `var(--foreground)` |
+| `acp-opencode` | opencode | `#2563EB` |
+| `pi` | Pi | `#F09082`, `#4D9ABF`, `#F1BE58` |
+| `acp-deepseek-harness` | DeepSeek Harness | `#4D6BFE` |
+
+Codex follows `var(--foreground)` because its brand mark is monochrome.
+
+## Adding a harness
+
+1. Get the provider id from `bb provider list`. A wrong id matches no
+   provider, so bb keeps drawing its own glyph and shows no error.
+2. Add one artwork file in `src/artwork/`. Start it with a header that names
+   the source, the owner, and the trademark status.
+3. Add the color constants to `src/brand-colors.ts`.
+4. Add one entry to `PROVIDER_MARKS` in `src/marks.ts`.
+5. Add the id to `EXPECTED_IDS` in `scripts/smoke.ts`, at the same position
+   as in `PROVIDER_MARKS`. The smoke check compares the two lists in order.
+6. Add a row to `THIRD_PARTY_NOTICES.md`, and add the harness to the list and
+   the color table in this README.
+7. Run `npm run typecheck`, `npm run smoke`, and `npm run build`.
+8. Run `bb plugin reload icons`.
+
+## Sources and licenses
+
+Each file in `src/artwork/` names its source and owner in its header.
+`THIRD_PARTY_NOTICES.md` lists every mark. The marks are trademarks of their
+owners. The plugin uses them only to identify providers. The DeepSeek whale is
+MIT-licensed, and the notice holds the license text.
+
+## Install and replacing dsh-icon
+
+Install the plugin with:
+
+```sh
+bb plugin install <path-to-clone>
+```
+
+This plugin also draws the DeepSeek Harness whale. When two plugins claim the
+same provider id, bb loads plugins in id order, keeps the first claim, and
+logs a warning for the other.
+`dsh-icon` sorts before `icons`. To use this plugin for the whale, disable
+`dsh-icon` and reload:
+
+```sh
+bb plugin disable dsh-icon
+bb plugin reload icons
+```
+
+Antigravity has its own plugin. This plugin does not cover it.
