@@ -11,6 +11,9 @@
   "bb": {
     "name": "bb Icons",
     "description": "Draws the official agent-harness logos in official brand colors (Codex follows the theme text color) so the session list and the composer model picker look the same.",
+    "branding": {
+      "icon": "./assets/icon.svg"
+    },
     "server": "./server.ts",
     "app": "./app.tsx",
     "skills": []
