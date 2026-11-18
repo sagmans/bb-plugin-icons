@@ -3,7 +3,8 @@
 // bb's composer model picker drops the iconTint it applies in the session
 // list, so masked single-colour logos render gray there. An inline SVG with
 // fixed fills ignores tint entirely, which makes every harness look the same
-// on both surfaces. The artwork and brand colours live in src/marks.ts; this
+// on both surfaces. Codex has no tint anywhere, so its mark keeps inheriting
+// the row colour. The artwork and brand colours live in src/marks.ts; this
 // file only turns each table entry into a component and registers it.
 import type { ComponentType } from "react";
 import { definePluginApp } from "@get-bb/plugin-sdk/app";

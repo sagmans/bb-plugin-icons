@@ -16,10 +16,10 @@ const PI_ID = "pi";
 const EXPECTED_PI_FILLS = ["#F09082", "#4D9ABF", "#F1BE58"] as const;
 // Four numbers (min-x, min-y, width, height); negatives and decimals occur in real marks.
 const VIEWBOX_PATTERN = /^\s*-?\d+(\.\d+)?(\s+-?\d+(\.\d+)?){3}\s*$/;
-// Literal hex or the theme token only; anything else could pull remote or themed-away colors.
-// The token is written out rather than imported so a bad edit to brand-colors.ts cannot
-// widen the gate it is checked against.
-const FILL_PATTERN = /^(#[0-9A-Fa-f]{6}|var\(--foreground\))$/;
+// Literal hex or the surface text color only; anything else could pull remote or
+// themed-away colors. The keyword is written out rather than imported so a bad edit to
+// brand-colors.ts cannot widen the gate it is checked against.
+const FILL_PATTERN = /^(#[0-9A-Fa-f]{6}|currentColor)$/;
 const URL_REFERENCE = "url(";
 const FILL_RULES: readonly string[] = ["evenodd", "nonzero"];
 

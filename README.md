@@ -1,7 +1,7 @@
 # bb-plugin-icons
 
 Draws the official agent-harness logos in official brand colors (Codex follows
-the theme text color), so bb's session list and composer model picker look the
+the row text color), so bb's session list and composer model picker look the
 same.
 
 Harnesses covered:
@@ -30,17 +30,18 @@ Harnesses covered:
 bb's composer picker does not apply the `iconTint` that the session list
 uses. Masked logos render gray there. The plugin registers an inline SVG with
 fixed fills through `experimental_providerIcon`. Both surfaces draw the same
-mark.
+mark. Codex has no tint in bb, so its mark keeps the row color.
 
 | Provider id | Mark | Colors |
 | --- | --- | --- |
 | `claude-code` | Claude Code | `#D97757` |
-| `codex` | Codex | `var(--foreground)` |
+| `codex` | Codex | `currentColor` |
 | `acp-opencode` | opencode | `#2563EB` |
 | `pi` | Pi | `#F09082`, `#4D9ABF`, `#F1BE58` |
 | `acp-deepseek-harness` | DeepSeek Harness | `#4D6BFE` |
 
-Codex follows `var(--foreground)` because its brand mark is monochrome.
+Codex uses `currentColor` because its brand mark is monochrome and bb gives it
+no tint. It takes the text color of each row, as bb's own Codex glyph does.
 
 ## Adding a harness
 

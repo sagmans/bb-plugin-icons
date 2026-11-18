@@ -21,7 +21,8 @@ export const PI_YELLOW = "#F1BE58";
 export const DEEPSEEK_BLUE = "#4D6BFE";
 
 /**
- * Codex is monochrome in the vendor's own branding, so it follows the theme
- * text color and stays legible on both light and dark themes.
+ * Codex is monochrome in the vendor's own branding and bb gives it no tint, so
+ * it takes the text color of the surface it sits on. That keeps it identical
+ * to bb's own Codex glyph in every row state and theme.
  */
-export const THEME_TEXT = "var(--foreground)";
+export const SURFACE_TEXT = "currentColor";
