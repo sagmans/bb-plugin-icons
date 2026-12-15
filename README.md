@@ -60,14 +60,21 @@ no tint. It takes the text color of each row, as bb's own Codex glyph does.
 
 ## Sources and licenses
 
-Each file in `src/artwork/` names its source and owner in its header.
+The plugin code is licensed under MIT (see [LICENSE](LICENSE)). Each file in
+`src/artwork/` names its source and owner in its header, and
 `THIRD_PARTY_NOTICES.md` lists every mark. The marks are trademarks of their
-owners. The plugin uses them only to identify providers. The DeepSeek whale is
+owners and are used only to identify providers. The DeepSeek whale is
 MIT-licensed, and the notice holds the license text.
 
 ## Install and replacing dsh-icon
 
-Install the plugin with:
+Install a versioned release directly from GitHub with bb:
+
+```sh
+bb plugin install git:https://github.com/sagmans/bb-plugin-icons.git@^0.1.0
+```
+
+Or install from a local clone for development:
 
 ```sh
 bb plugin install <path-to-clone>
