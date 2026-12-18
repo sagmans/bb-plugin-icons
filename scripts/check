@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# One fail-closed entry point keeps local validation and push validation identical.
+set -euo pipefail
+
+readonly LOCAL_TIMEOUT_SECONDS=120
+readonly NETWORK_TIMEOUT_SECONDS=180
+readonly AUDIT_LEVEL=low
+readonly MAX_CCN=15
+readonly MAX_FN_LENGTH=100
+readonly CODE_TARGETS=(app.tsx server.ts src scripts)
+readonly DOC_TARGETS=(README.md PLUGIN_OVERVIEW.md THIRD_PARTY_NOTICES.md)
+readonly HOOK_LIST_PREFIX=icons-hooks
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+# shellcheck source=.githooks/lib/helpers.sh
+. "$root/.githooks/lib/helpers.sh"
+
+# Collect tracked hook drop-ins so untracked local hooks stay out of repo-level Semgrep checks.
+collect_tracked_hooks() {
+	local hook_list
+	hook_list=$(mktemp "${TMPDIR:-/tmp}/${HOOK_LIST_PREFIX}.XXXXXX")
+	# Remove only this helper's temporary file on return.
+	trap '[[ -n "${hook_list:-}" && "${hook_list##*/}" == "${HOOK_LIST_PREFIX}".* ]] && rm -f -- "$hook_list"' RETURN
+	git ls-files -z -- '.githooks/*.d/*' >"$hook_list"
+	hooks=()
+	while IFS= read -r -d '' file; do
+		[[ -n "$file" ]] && hooks+=("$file")
+	done <"$hook_list"
+	[[ ${#hooks[@]} -gt 0 ]] || {
+		printf 'No tracked hook checks found.\n' >&2
+		return 1
+	}
+}
+
+# Only disposable at_sha worktrees need installation; never replace a clone's dependencies.
+if [[ ! -d node_modules ]]; then
+	run_step 'locked dependencies' "$NETWORK_TIMEOUT_SECONDS" npm ci --ignore-scripts
+fi
+run_step 'format and lint' "$LOCAL_TIMEOUT_SECONDS" npm run --silent lint
+run_step 'shell lint and format' "$LOCAL_TIMEOUT_SECONDS" bash scripts/lint-sh
+run_step 'typecheck' "$LOCAL_TIMEOUT_SECONDS" npm run --silent typecheck
+run_step 'build' "$LOCAL_TIMEOUT_SECONDS" npm run --silent build
+run_step 'smoke' "$LOCAL_TIMEOUT_SECONDS" npm run --silent smoke
+run_step 'dependency audit (npm)' "$NETWORK_TIMEOUT_SECONDS" npm audit --audit-level="$AUDIT_LEVEL"
+run_step 'dependency audit (osv)' "$NETWORK_TIMEOUT_SECONDS" osv-scanner scan source --no-call-analysis=all -L package-lock.json
+run_step 'complexity' "$LOCAL_TIMEOUT_SECONDS" lizard -C "$MAX_CCN" -L "$MAX_FN_LENGTH" -w "${CODE_TARGETS[@]}"
+collect_tracked_hooks
+run_step 'static analysis' "$LOCAL_TIMEOUT_SECONDS" env SEMGREP_SEND_METRICS=off SEMGREP_ENABLE_VERSION_CHECK=0 \
+	semgrep scan --config .githooks/lib/semgrep --metrics=off --disable-version-check --severity ERROR --error --quiet --emacs \
+	"${CODE_TARGETS[@]}" "${hooks[@]}"
+run_step 'markdown' "$LOCAL_TIMEOUT_SECONDS" markdownlint-cli2 "${DOC_TARGETS[@]}"
+printf 'All project checks passed.\n'

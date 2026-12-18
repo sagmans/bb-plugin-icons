@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Shared shell lint and format gate for scripts/check (push) and staged
+# pre-commit, keeping the file set, exclusions, and flags identical.
+# Only tracked hook checks are judged in a git checkout so untracked local
+# checks in .githooks/<hook>.d/ keep their own format.
+# setup-hooks is a shared template file, so it is linted but keeps its format.
+set -euo pipefail
+
+readonly SCRATCH_LIST_PREFIX=icons-lint-sh
+readonly SIGNAL_STATUS_HUP=129
+readonly SIGNAL_STATUS_INT=130
+readonly SIGNAL_STATUS_TERM=143
+readonly REQUIRED_TOOLS=(shellcheck shfmt)
+
+for tool in "${REQUIRED_TOOLS[@]}"; do
+	command -v "$tool" >/dev/null || {
+		printf 'Missing %s; install it before checking shell scripts.\n' "$tool" >&2
+		exit 1
+	}
+done
+
+hooks=()
+if [[ -e .git ]]; then
+	list=$(mktemp "${TMPDIR:-/tmp}/${SCRATCH_LIST_PREFIX}.XXXXXX")
+	# Guard the prefix so cleanup only removes this script's temporary list.
+	# shellcheck disable=SC2329  # Invoked via EXIT trap.
+	cleanup() {
+		if [[ -n "${list:-}" && "${list##*/}" == "${SCRATCH_LIST_PREFIX}".* ]]; then
+			rm -f -- "$list"
+		fi
+	}
+	trap cleanup EXIT
+	trap 'exit "$SIGNAL_STATUS_HUP"' HUP
+	trap 'exit "$SIGNAL_STATUS_INT"' INT
+	trap 'exit "$SIGNAL_STATUS_TERM"' TERM
+	git ls-files -z -- '.githooks/*.d/*' >"$list"
+	while IFS= read -r -d '' file; do
+		[[ -n "$file" ]] && hooks+=("$file")
+	done <"$list"
+else
+	shopt -s nullglob
+	hooks=(.githooks/*.d/*)
+fi
+[[ ${#hooks[@]} -gt 0 ]] || {
+	printf 'No tracked hook checks found.\n' >&2
+	exit 1
+}
+
+shellcheck -x -- scripts/setup-hooks scripts/check scripts/lint-sh "${hooks[@]}"
+shfmt -d -- scripts/check scripts/lint-sh "${hooks[@]}"

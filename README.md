@@ -19,11 +19,17 @@ Harnesses covered:
 
 ## Development
 
+- `npm run lint` checks formatting, TypeScript/JS/SVG lint rules, and shell
+  scripts.
 - `npm run typecheck` runs the TypeScript check.
 - `npm run build` builds the plugin with `bb plugin build`.
 - `npm run smoke` runs the smoke script.
+- `npm run check` runs the full local and pre-push verification suite.
 - `scripts/setup-hooks` enables the repository git hooks. It sets the local
-  `core.hooksPath`, so run it once per clone.
+  `core.hooksPath`, so run it once per clone. Install `gitleaks`,
+  `markdownlint-cli2`, `osv-scanner`, `semgrep`, `lizard`, `shellcheck`, and
+  `shfmt`. Every check must pass before pushing; never bypass hooks with
+  `--no-verify`.
 
 ## How it works
 

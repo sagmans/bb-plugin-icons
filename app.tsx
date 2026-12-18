@@ -6,10 +6,11 @@
 // on both surfaces. Codex has no tint anywhere, so its mark keeps inheriting
 // the row colour. The artwork and brand colours live in src/marks.ts; this
 // file only turns each table entry into a component and registers it.
-import type { ComponentType } from "react";
+
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
-import { PROVIDER_MARKS } from "./src/marks.ts";
+import type { ComponentType } from "react";
 import type { ProviderMark } from "./src/marks.ts";
+import { PROVIDER_MARKS } from "./src/marks.ts";
 
 /**
  * Provider kind bb uses for harness (agent) providers; the slot only replaces

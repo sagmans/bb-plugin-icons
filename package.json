@@ -12,7 +12,13 @@
   "bugs": {
     "url": "https://github.com/sagmans/bb-plugin-icons/issues"
   },
-  "keywords": ["bb", "bb-plugin", "provider-icons", "branding", "appearance"],
+  "keywords": [
+    "bb",
+    "bb-plugin",
+    "provider-icons",
+    "branding",
+    "appearance"
+  ],
   "type": "module",
   "engines": {
     "bb": ">=0.49",
@@ -33,11 +39,16 @@
     "category": "themes-and-appearance"
   },
   "scripts": {
+    "lint": "biome check . --error-on-warnings && npm run --silent lint:sh",
+    "lint:sh": "bash scripts/lint-sh",
+    "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "build": "bb plugin build .",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "check": "bash scripts/check"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.15",
     "@get-bb/plugin-sdk": "0.6.132",
     "@types/node": "22.19.17",
     "@types/react": "19.2.14",
