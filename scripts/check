@@ -11,10 +11,11 @@ readonly CODE_TARGETS=(app.tsx server.ts src scripts)
 readonly DOC_TARGETS=(README.md PLUGIN_OVERVIEW.md THIRD_PARTY_NOTICES.md)
 readonly HOOK_LIST_PREFIX=icons-hooks
 
+tools_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 # shellcheck source=.githooks/lib/helpers.sh
-. "$root/.githooks/lib/helpers.sh"
+. "$tools_root/.githooks/lib/helpers.sh"
 
 # Collect tracked hook drop-ins so untracked local hooks stay out of repo-level Semgrep checks.
 collect_tracked_hooks() {
@@ -38,7 +39,7 @@ if [[ ! -d node_modules ]]; then
 	run_step 'locked dependencies' "$NETWORK_TIMEOUT_SECONDS" npm ci --ignore-scripts
 fi
 run_step 'format and lint' "$LOCAL_TIMEOUT_SECONDS" npm run --silent lint
-run_step 'shell lint and format' "$LOCAL_TIMEOUT_SECONDS" bash scripts/lint-sh
+run_step 'shell lint and format' "$LOCAL_TIMEOUT_SECONDS" bash "$tools_root/scripts/lint-sh"
 run_step 'typecheck' "$LOCAL_TIMEOUT_SECONDS" npm run --silent typecheck
 run_step 'build' "$LOCAL_TIMEOUT_SECONDS" npm run --silent build
 run_step 'smoke' "$LOCAL_TIMEOUT_SECONDS" npm run --silent smoke
@@ -47,7 +48,7 @@ run_step 'dependency audit (osv)' "$NETWORK_TIMEOUT_SECONDS" osv-scanner scan so
 run_step 'complexity' "$LOCAL_TIMEOUT_SECONDS" lizard -C "$MAX_CCN" -L "$MAX_FN_LENGTH" -w "${CODE_TARGETS[@]}"
 collect_tracked_hooks
 run_step 'static analysis' "$LOCAL_TIMEOUT_SECONDS" env SEMGREP_SEND_METRICS=off SEMGREP_ENABLE_VERSION_CHECK=0 \
-	semgrep scan --config .githooks/lib/semgrep --metrics=off --disable-version-check --severity ERROR --error --quiet --emacs \
+	semgrep scan --config "$tools_root/.githooks/lib/semgrep" --metrics=off --disable-version-check --severity ERROR --error --quiet --emacs \
 	"${CODE_TARGETS[@]}" "${hooks[@]}"
 run_step 'markdown' "$LOCAL_TIMEOUT_SECONDS" markdownlint-cli2 "${DOC_TARGETS[@]}"
 printf 'All project checks passed.\n'
